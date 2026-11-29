@@ -15,18 +15,18 @@
 | target | 1200 nt（minimalplasmid 正链），`data/target_no_ars.fasta` |
 | staple | 39 nt = 13（贴 scaffold）+ 26（贴目标） |
 | 覆盖 | 46 条 staple（A 23 / B 23），覆盖 scaffold 598 / 660 nt |
-| target 分组 | A=[0,600)、B=[600,1200)，各 23 条臂覆盖 598、各余 2 nt |
-| 目标片段 | **14 条** 80–120 nt 化学合成 oligo，2 条跨交界 |
+| target 分组 | A=[0,598)、B=[598,1200)：A 正好 23 条臂；B 602 nt，23 条臂覆盖 598，末尾 4 nt 不锚定 |
+| 目标片段 | **14 条** 78–120 nt 化学合成 oligo，2 条跨交界 |
 | 引物 | 目标片段**不需要 PCR 引物**；硫代磷酸引物属于 scaffold 合成（另案） |
 
 ## 二、目标片段为什么是 14 条（不是 4 条）
 
 - 化学合成的准确度随长度下降，**80–120 nt 是性价比最高的区间**；
-- 26 nt 臂按组铺：A 从 0、B 从 600，所以接缝是 `0+26k`（A）与 `600+26k`（B）
-  两组网格；`600 mod 26 = 2`，B 组整体偏移 2 nt，不能拿单一 `26k` 网格去避让；
-- 14 条切点长度为 78–120 nt，避开了上述两组接缝；1044 距 B 接缝 1042 只有 2 nt，
-  不满足 `nick_seam_clearance=3`，已改为 1046（距 1042 为 4 nt）；
-- 14 条里只有 2 条跨 A/B 交界（段1 跨 J1=600、段14 跨 J2=0），其余 12 条普通。
+- 26 nt 臂按组铺：A 从 0、B 从 598。`598 = 23×26` 是 26 的倍数，
+  所以接缝是全局 `26k`（0, 26, ..., 1196），不存在两组错位；
+- 14 条切点长度为 78–120 nt，均避开 `26k`；1044 距最近接缝 1040 为 4 nt，
+  满足 `nick_seam_clearance=3`；
+- 14 条里只有 2 条跨 A/B 交界（段1 跨 J1=598、段14 跨 J2=0），其余 12 条普通。
 - 4 条 × 300 nt 是 PCR 方案，已被澄清弃用（硫代磷酸引物不用于目标片段）。
 
 ## 三、ARS 方案：为什么推荐放弃
@@ -59,7 +59,7 @@ ARS1 序列来自 SGD/OriDB（ARS416，Chr4:462430–462700，270 bp，含 11 bp
 ## 五、代码改动
 
 1. `design_staples` 支持线性 scaffold（不回绕、越界报错）；
-2. 目标片段回到 14 条 80–120 nt（`oligo_cuts` 改回 `[82,…,1162]`）；
+2. 目标片段回到 14 条 78–120 nt（`oligo_cuts` 改回 `[82,…,1162]`）；
 3. 删除目标片段 PCR 引物输出（`primers.py` 保留，文档注明用于 scaffold 合成）；
 4. 新增 `data/target_no_ars.fasta` / `target_with_ars.fasta`；
 5. 新增 `tools/make_plasmid_map.py` + 两张图谱。
@@ -74,5 +74,5 @@ ARS1 序列来自 SGD/OriDB（ARS416，Chr4:462430–462700，270 bp，含 11 bp
 
 ## 七、验证
 
-全套 **219 个测试通过**；`python main.py --config config/design_config.demo.yaml` →
+全套 **224 个测试**；本机除 4 个既有的环境相关用例（SnapGene/Biopython 后端、Windows 子进程编码）外通过。`python main.py --config config/design_config.demo.yaml` →
 设计 OK、验证 PASS、14 条片段（跨界 2 条）、46 条 staple。

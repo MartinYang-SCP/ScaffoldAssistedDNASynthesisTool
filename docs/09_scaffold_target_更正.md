@@ -15,7 +15,7 @@
 | target | 1200 nt（`minimalplasmid(1).dna` 的**正链**，`data/target.fasta`），环状 |
 | staple | 仍为 39 nt = 13 nt（贴 scaffold）+ 26 nt（贴目标） |
 | 覆盖 | n = 46 条 staple（A 23 / B 23），覆盖 scaffold **598 / 660 nt**（余 62 nt 冗余） |
-| target 分段 | A=[0,600)、B=[600,1200)，各 23 条 staple 覆盖 598，各余 2 nt 不锚定 |
+| target 分段 | A=[0,598)、B=[598,1200)：A 正好 23 条臂；B 602 nt，23 条臂覆盖 598，末尾 4 nt 不锚定 |
 | target oligo | 14 条（跨界 2 条），长度 78–120 nt |
 
 ## 二、代码改动
@@ -42,8 +42,9 @@
 1. **scaffold 是环状吗？** 整个设计以"环状 ssDNA scaffold"为前提，本文件默认环状。
 2. **target 取正链还是负链？** minimalplasmid 是双链质粒，当前取的是文件里存储的
    正链。若实验室的目标单链其实是负链，需要把 `data/target.fasta` 换成反向互补序列。
-3. **A/B 分界是否对称 600？** 当前按对称分（各 600 nt、各 23 条 staple）。若要别的
-   分法（如按某个功能元件边界），改 `group_boundaries` 即可。
+3. **A/B 分界是否 598/602？** 当前用 598（A=598、B=602），让 B 组第一条 26 nt 臂
+   紧接 A 的 598，接缝对齐全局 `26k`；B 末尾留 4 nt。若要别的分法（如按某个
+   功能元件边界），改 `group_boundaries` 即可。
 4. **scaffold 的 62 nt 冗余段**留在哪一端没有指定——当前覆盖区从 `covered_start=0`
    开始铺，冗余在 [598, 660)。可用 `--scan-phase` 看不同起点的 Tm 分布再定。
 

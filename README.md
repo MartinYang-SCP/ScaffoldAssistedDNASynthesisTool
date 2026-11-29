@@ -169,7 +169,7 @@ staple:
   covered_start: 0
 target:
   source: null            # FASTA 路径，或 .dna（取正链）
-  group_boundaries: null  # [600] 表示 A=[0,600)、B=[600,1200)
+  group_boundaries: null  # [598] 表示 A=[0,598)、B=[598,1200)
   oligo_cuts: null        # nick 位置，不能压 staple 接缝
   topology: circular
   five_prime_phosphate: null
@@ -258,8 +258,9 @@ python -m unittest discover -s tests -v      # 196 个
    若实验室其实给的是反向链，需改成 `"-"`——选错会让所有 13 nt 臂反向作废。
 2. **目标序列取的是 minimalplasmid(1).dna 的"正链"**（文件里存储的那条 1200 nt）。它同样是环状双链质粒，
    而目标要组装成的是**单链环**——到底取正链还是负链尚未实测确认，当前默认正链。
-3. **A/B 长度必须接近**（`|n_A − n_B| ≤ 1`），因为 13 nt 块严格交替。若真实需求是 2:1，需要改分组模式，
-   那时"13+13 成对"只在局部成立，要重新定义铺法。
+3. **A/B 的 staple 条数必须接近**（`|n_A − n_B| ≤ 1`），因为 13 nt 块严格交替；
+   目标区长度不必相等，26 nt 臂铺不满的尾巴（≤25 nt）不锚定。若真实需求是 2:1，
+   需要改分组模式，那时"13+13 成对"只在局部成立，要重新定义铺法。
 4. **折返处是一个 180° 的骨架转角**，其能量代价本模块不评估。
 5. **13 nt 臂单独结合的 Tm 偏低**（660 scaffold 下 mean 40.7 °C、范围 27–56 °C），结构稳定性靠几十条 staple 的协同；
    本模块只报 Tm 分布，不判断"会不会散"。

@@ -30,7 +30,8 @@ target:
   # 目标序列：FASTA（直接读），或 .dna（取文件里存储的正链）
   source: null
   groups: [A, B]
-  # A/B 分界（目标坐标）：[600] 表示 A=[0,600)、B=[600,1200)
+  # A/B 分界（目标坐标）：[598] 表示 A=[0,598)、B=[598,1200)
+  # 两组 staple 条数需接近（13 nt 块严格交替），但目标区长度不必相等
   group_boundaries: null
   # 目标坐标上的 nick 位置；不要落在 26 nt 臂接缝上
   # 可用 suggest_oligo_cuts() 生成建议（只建议，需你确认）
