@@ -1,7 +1,7 @@
-# 环状 scaffold + staple 的目标片段组装设计工具
+# 线性 scaffold + staple 的目标片段组装设计工具
 
-用一条约 1.2 kb 的**环状单链** scaffold，靠统一设计的 39 nt staple（13 nt 贴 scaffold + 26 nt 贴目标），
-把由多条 oligo 拼成的**目标片段**定位并闭合成环。
+用一条 660 nt 的**线性单链** scaffold，靠统一设计的 39 nt staple（13 nt 贴 scaffold + 26 nt 贴目标），
+把由 14 条 80–120 nt oligo 拼成的 **1200 nt 目标片段**定位并闭合成环。
 
 **这个程序验证的是序列设计与映射关系。** 它不能证明实际实验中所有 nick 都会被连接，
 不能证明 DNA 在酵母中一定稳定存在或能表达，也不能替代任何湿实验。
