@@ -29,6 +29,7 @@
 | scaffold_mapping | pass | 0 |
 | target_binding | pass | 0 |
 | nicks | pass | 0 |
+| nick_seam_clearance | pass | 0 |
 
 ## 问题清单
 

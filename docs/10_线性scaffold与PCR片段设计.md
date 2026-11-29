@@ -22,7 +22,10 @@
 ## 二、目标片段为什么是 14 条（不是 4 条）
 
 - 化学合成的准确度随长度下降，**80–120 nt 是性价比最高的区间**；
-- `suggest_oligo_cuts(1200, seams=26k, 40..120)` 给出 14 条，长度 78–120 nt；
+- 26 nt 臂按组铺：A 从 0、B 从 600，所以接缝是 `0+26k`（A）与 `600+26k`（B）
+  两组网格；`600 mod 26 = 2`，B 组整体偏移 2 nt，不能拿单一 `26k` 网格去避让；
+- 14 条切点长度为 78–120 nt，避开了上述两组接缝；1044 距 B 接缝 1042 只有 2 nt，
+  不满足 `nick_seam_clearance=3`，已改为 1046（距 1042 为 4 nt）；
 - 14 条里只有 2 条跨 A/B 交界（段1 跨 J1=600、段14 跨 J2=0），其余 12 条普通。
 - 4 条 × 300 nt 是 PCR 方案，已被澄清弃用（硫代磷酸引物不用于目标片段）。
 
@@ -61,7 +64,15 @@ ARS1 序列来自 SGD/OriDB（ARS416，Chr4:462430–462700，270 bp，含 11 bp
 4. 新增 `data/target_no_ars.fasta` / `target_with_ars.fasta`；
 5. 新增 `tools/make_plasmid_map.py` + 两张图谱。
 
-## 六、验证
+## 六、示意图
+
+![图 1：A/B 首尾交叉成环 + 660 nt 线性 scaffold](figures/fig1_structure_redraw.png)
+
+> **图 1 已更正**：J1 = A 3′→B 5′、J2 = B 3′→A 5′，两条虚线**首尾交叉**（旧图画成左右两条平行弧，像"兽首"，已废弃）。
+
+![无 ARS 目标质粒图谱](figures/plasmid_no_ars.png)
+
+## 七、验证
 
 全套 **219 个测试通过**；`python main.py --config config/design_config.demo.yaml` →
 设计 OK、验证 PASS、14 条片段（跨界 2 条）、46 条 staple。

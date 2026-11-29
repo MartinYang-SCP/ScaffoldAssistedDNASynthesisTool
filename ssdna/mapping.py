@@ -55,6 +55,8 @@ class PlanConfig:
     staple_domain_order: str = "5p_target_26"
     scaffold_arm: int = 13
     target_arm: int = 26
+    # nick 与 staple 目标臂接缝的最小间距；0 表示只禁止精确重合。
+    seam_clearance: int = 3
     placeholder: bool = True
     five_prime_phosphate: str = "unknown"
     intended_ligation: bool = False
@@ -381,6 +383,12 @@ def _contains(start: int, end: int, position: int, length: int) -> bool:
     return 0 < offset < span
 
 
+def _circular_distance(a: int, b: int, length: int) -> int:
+    """环状坐标上 a、b 的最短距离。"""
+    delta = abs(a - b) % length
+    return min(delta, length - delta)
+
+
 # --------------------------------------------------------------------------- #
 # 一致性检查
 # --------------------------------------------------------------------------- #
@@ -479,14 +487,29 @@ def validate_plan(plan: AssemblyPlan) -> list[Check]:
                 f"环状目标链上 oligo 总长 {covered} ≠ 目标长度 {length}",
             )
 
-    # 6) nick 不得落在 staple 臂接缝上；每条 oligo 至少跨过一个接缝
+    # 6) nick 与 staple 臂接缝保持距离；每条 oligo 至少跨过一个接缝
+    #
+    # 接缝来自实际 staple 目标臂，而不是全局 26k：A/B 两组各从自己的
+    # target 起点铺 26 nt 臂，组起点不是 26 的整数倍时两组网格会错开。
     seams = _staple_seams(plan)
     for nick in plan.nicks:
-        if nick.position in seams:
+        if not seams:
+            break
+        nearest = min(
+            seams, key=lambda seam: _circular_distance(nick.position, seam, length)
+        )
+        distance = _circular_distance(nick.position, nearest, length)
+        if distance == 0:
             err(
                 "nick_on_seam",
-                f"{nick.nick_id} 落在 staple 臂接缝 {nick.position} 处"
+                f"{nick.nick_id} 落在 staple 臂接缝 {nearest} 处"
                 "（目标片段的 nick 不能与 staple 间的空隙重合）",
+            )
+        elif distance <= cfg.seam_clearance:
+            err(
+                "nick_too_close_to_seam",
+                f"{nick.nick_id} 在 {nick.position}，距 staple 臂接缝 "
+                f"{nearest} 只有 {distance} nt（要求 >{cfg.seam_clearance} nt）",
             )
     for oligo in plan.oligos:
         if not any(_contains(oligo.start, oligo.end, seam, length) for seam in seams):
@@ -533,7 +556,11 @@ def validate_plan(plan: AssemblyPlan) -> list[Check]:
 
 
 def _staple_seams(plan: AssemblyPlan) -> set[int]:
-    """所有 staple 臂在目标坐标上的接缝位置。"""
+    """所有 staple 臂在目标坐标上的接缝位置。
+
+    接缝按每组实际起点计算，不是全局 26k：A/B 两组各从自己的 target 起点
+    铺 26 nt 臂，组起点不是 26 的整数倍时两组网格会错开。
+    """
     seams: set[int] = set()
     for group in ("A", "B"):
         for staple in plan.staples_of(group):

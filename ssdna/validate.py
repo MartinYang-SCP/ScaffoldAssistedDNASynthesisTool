@@ -31,6 +31,7 @@ __all__ = [
     "validate_boundary_spanning_oligos",
     "validate_scaffold_mapping",
     "validate_nicks",
+    "validate_nick_seam_clearance",
     "run_validation",
 ]
 
@@ -614,6 +615,72 @@ def validate_nicks(
     return issues
 
 
+def _circular_distance(a: int, b: int, length: int) -> int:
+    """环状坐标上 a、b 的最短距离。"""
+    delta = abs(a - b) % length
+    return min(delta, length - delta)
+
+
+def validate_nick_seam_clearance(
+    staples: list[dict[str, Any]],
+    nick_records: list[dict[str, Any]],
+    *,
+    target_length: int,
+    clearance: int = 3,
+) -> list[Issue]:
+    """检查 nick 是否离 staple 目标臂接缝太近。
+
+    接缝从 ``staples.csv`` 中**实际**的 ``target_start`` / ``target_end``
+    推导，而不是全局 ``26k``：A/B 两组各从自己的 target 起点铺 26 nt 臂，
+    组起点不是 26 的整数倍时，两组网格会错开（demo 里 B 从 600 开始，
+    600 mod 26 = 2，所以 B 的接缝是 600+26k）。
+    """
+    seams: dict[int, set[str]] = {}
+    for staple in staples:
+        staple_id = str(staple.get("staple_id", "?"))
+        for key in ("target_start", "target_end"):
+            value = staple.get(key)
+            if value is None or value == "":
+                continue
+            try:
+                position = int(value) % target_length
+            except (TypeError, ValueError):
+                continue
+            seams.setdefault(position, set()).add(staple_id)
+    if not seams:
+        return []
+
+    issues: list[Issue] = []
+    for nick in nick_records:
+        value = nick.get("genomic_or_target_position")
+        if value is None or value == "":
+            continue
+        try:
+            position = int(value) % target_length
+        except (TypeError, ValueError):
+            continue
+        nearest = min(
+            seams, key=lambda seam: _circular_distance(position, seam, target_length)
+        )
+        distance = _circular_distance(position, nearest, target_length)
+        owners = "/".join(sorted(seams[nearest]))
+        nick_id = str(nick.get("nick_id", "-"))
+        if distance == 0:
+            issues.append(Issue(
+                "error", "nick_on_seam", nick_id, f"位置 {position}",
+                f"nick 正好落在 {owners} 的 staple 臂接缝 {nearest} 上",
+                "移动切点，避开接缝",
+            ))
+        elif distance <= clearance:
+            issues.append(Issue(
+                "error", "nick_too_close_to_seam", nick_id, f"位置 {position}",
+                f"距 {owners} 的接缝 {nearest} 只有 {distance} nt"
+                f"（要求 >{clearance} nt）",
+                f"把切点移开，至少留出 {clearance + 1} nt",
+            ))
+    return issues
+
+
 # --------------------------------------------------------------------------- #
 # 五、热力学接口（只生成输入，不伪造结果）
 # --------------------------------------------------------------------------- #
@@ -741,6 +808,11 @@ def run_validation(
     record("nicks", validate_nicks(
         bundle.oligos, bundle.nicks or bundle.reported_nicks,
         topology=topo, target_length=T))
+    clearance = config.get("target", {}).get("nick_seam_clearance", 3)
+    clearance = 3 if clearance is None else int(clearance)
+    record("nick_seam_clearance", validate_nick_seam_clearance(
+        bundle.staples, bundle.nicks or bundle.reported_nicks,
+        target_length=T, clearance=clearance))
 
     counts = {"error": 0, "warning": 0, "info": 0}
     for issue in issues:

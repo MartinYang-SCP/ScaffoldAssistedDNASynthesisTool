@@ -31,12 +31,13 @@ target:
   - 800
   - 880
   - 958
-  - 1044
+  - 1046
   - 1162
   topology: circular
   boundary_count: 2
   five_prime_phosphate: 'no'
   intended_ligation: false
+  nick_seam_clearance: 3
 analysis:
   tm: true
   na_mM: 50.0

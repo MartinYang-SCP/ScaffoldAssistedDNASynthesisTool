@@ -36,6 +36,7 @@ __all__ = [
     "to_report",
     "scan_scaffold_phase",
     "suggest_oligo_cuts",
+    "target_seams",
 ]
 
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -65,6 +66,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "boundary_count": 2,
         "five_prime_phosphate": None,
         "intended_ligation": None,
+        # nick 与 staple 26 nt 臂接缝的最小间距；0 表示只禁止精确重合。
+        # 3 表示距离必须 >3 nt（即至少 4 nt）。
+        "nick_seam_clearance": 3,
     },
     "analysis": {
         "tm": True,
@@ -180,6 +184,11 @@ def find_invalid(config: dict[str, Any]) -> dict[str, str]:
     if gb is not None and (not isinstance(gb, list) or len(gb) != 1
                            or not all(isinstance(v, int) and not isinstance(v, bool) for v in gb)):
         fail("target.group_boundaries", "必须恰好一个整数（A/B 分界）")
+    clearance = tg.get("nick_seam_clearance")
+    if clearance is not None and (
+        isinstance(clearance, bool) or not isinstance(clearance, int) or clearance < 0
+    ):
+        fail("target.nick_seam_clearance", "必须是 >=0 的整数")
 
     an = config.get("analysis", {})
     for key in ("na_mM", "mg_mM", "dnac_nM", "temperature_c"):
@@ -520,6 +529,39 @@ def design_staples(
 # --------------------------------------------------------------------------- #
 # 五、生成后检查
 # --------------------------------------------------------------------------- #
+def _circular_distance(a: int, b: int, length: int) -> int:
+    """环状坐标上 a、b 的最短距离。"""
+    delta = abs(a - b) % length
+    return min(delta, length - delta)
+
+
+def target_seams(
+    group_spans: dict[str, tuple[int, int] | list[int]],
+    arm_t: int,
+    target_length: int,
+) -> list[int]:
+    """按每组自己的起点铺 ``arm_t``，返回所有 staple 目标臂接缝。
+
+    接缝**不是**全局的 ``0, arm_t, 2*arm_t, ...``：A/B 两组各从自己的
+    target 起点开始铺（例如 demo 里 A 从 0、B 从 600）。当组起点不是
+    ``arm_t`` 的整数倍时，两组接缝网格会相差 ``start % arm_t`` nt；
+    拿单一 ``26k`` 网格去比会漏掉另一组的真实接缝。
+
+    例如 1200 nt 目标、A=[0,600)、B=[600,1200)、13+26：
+    A 接缝是 ``0, 26, ..., 598``，B 接缝是 ``600, 626, ..., 1198``；
+    ``600 mod 26 = 2``，所以 B 组整体偏移 2 nt。
+    """
+    arm_t = int(arm_t)
+    seams: set[int] = set()
+    for start, end in group_spans.values():
+        start, end = int(start), int(end)
+        count = (end - start) // arm_t
+        seams.update(
+            (start + k * arm_t) % target_length for k in range(count + 1)
+        )
+    return sorted(seams)
+
+
 def check_design(
     scaffold: Scaffold,
     working_sequence: str,
@@ -532,6 +574,7 @@ def check_design(
     arm_s: int,
     arm_t: int,
     nicks: list[Any] | None = None,
+    seam_clearance: int = 3,
 ) -> list[Check]:
     checks: list[Check] = []
     L = len(working_sequence)
@@ -626,18 +669,42 @@ def check_design(
                                 f"{staple.staple_id} 与 {seen_target[start]} 抢同一段目标"))
         seen_target[start] = staple.staple_id
 
-    # 9) nick 不得压在 staple 臂接缝上；每条 oligo 至少跨过一个接缝
-    seams = set()
+    # 9) nick 与 staple 臂接缝保持距离；每条 oligo 至少跨过一个接缝
+    #
+    # 接缝来自**实际生成的** staple 目标臂，而不是全局 26k：
+    # A 组从 target 0 开始铺，B 组从 group_boundaries[0]（demo 里是 600）开始铺。
+    # 600 mod 26 = 2，所以 B 组接缝是 600+26k，与 A 组的 26k 错开 2 nt。
+    # 只和 26k 比会漏掉 B 组的真实接缝（1044 距 1042 只有 2 nt 就是这样漏掉的）。
+    seam_owners: dict[int, set[str]] = {}
     for staple in staples:
-        seams.add(staple.target_binding_region.start % T)
-        seams.add(staple.target_binding_region.end % T)
-    for nick in nicks or []:
-        if nick.genomic_or_target_position % T in seams:
-            checks.append(Check(
-                "error", "nick_on_seam",
-                f"{nick.nick_id} 落在 staple 臂接缝 "
-                f"{nick.genomic_or_target_position % T} 处",
-            ))
+        for position in (
+            staple.target_binding_region.start % T,
+            staple.target_binding_region.end % T,
+        ):
+            seam_owners.setdefault(position, set()).add(staple.staple_id)
+
+    if seam_owners:
+        for nick in nicks or []:
+            position = nick.genomic_or_target_position % T
+            nearest = min(
+                seam_owners, key=lambda seam: _circular_distance(position, seam, T)
+            )
+            distance = _circular_distance(position, nearest, T)
+            owners = "/".join(sorted(seam_owners[nearest]))
+            if distance == 0:
+                checks.append(Check(
+                    "error", "nick_on_seam",
+                    f"{nick.nick_id} 刚好落在 {owners} 的 staple 臂接缝 "
+                    f"{nearest} 处",
+                ))
+            elif distance <= seam_clearance:
+                checks.append(Check(
+                    "error", "nick_too_close_to_seam",
+                    f"{nick.nick_id} 在 {position}，距 {owners} 的接缝 "
+                    f"{nearest} 只有 {distance} nt（要求 >{seam_clearance} nt）",
+                ))
+
+    seams = set(seam_owners)
     for oligo in oligos:
         span = (oligo.target_end - oligo.target_start) % T or T
         if not any(
@@ -674,6 +741,8 @@ def run_design(
     target_cfg = cfg["target"]
     arm_s = int(staple_cfg["scaffold_binding_length"])
     arm_t = int(staple_cfg["target_binding_length"])
+    seam_clearance = target_cfg.get("nick_seam_clearance", 3)
+    seam_clearance = 3 if seam_clearance is None else int(seam_clearance)
 
     boundaries = target_cfg.get("group_boundaries") or []
     if len(boundaries) != 1:
@@ -761,6 +830,7 @@ def run_design(
         arm_s=arm_s,
         arm_t=arm_t,
         nicks=nicks,
+        seam_clearance=seam_clearance,
     )
 
     payload = to_report(inputs, regions, oligos, staples, junction_defs,
@@ -1239,6 +1309,10 @@ def suggest_oligo_cuts(
     topology: str = "circular",
 ) -> list[int]:
     """给出满足三条约束的切点建议（只建议，不改目标序列）。
+
+    ``seams`` 必须是**实际生成**的 staple 目标臂接缝（A/B 两组可能错开，
+    见 :func:`target_seams`），不要直接用全局 ``range(0, L, arm_t)``；
+    组起点不是 ``arm_t`` 整数倍时，用错网格会放过贴边的切点。
 
     约束：
     1. 每条 oligo 长度 ∈ [min_length, max_length]；

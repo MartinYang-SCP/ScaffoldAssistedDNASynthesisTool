@@ -40,6 +40,9 @@ target:
   # 合成 oligo 默认 5′-OH
   five_prime_phosphate: null
   intended_ligation: null
+  # nick 与 staple 26 nt 臂接缝的最小间距；0 表示只禁止精确重合。
+  # 3 表示距离必须 >3 nt（即至少 4 nt）。
+  nick_seam_clearance: 3
 
 analysis:
   tm: true

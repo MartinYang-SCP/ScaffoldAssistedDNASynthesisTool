@@ -253,5 +253,87 @@ class TestSeamRuleRunsInMainPath(unittest.TestCase):
         self.assertIn("nick_on_seam", {c.code for c in checks})
 
 
+class TestSeamClearanceUsesActualGrid(unittest.TestCase):
+    """B 组从 600 开始铺 26 nt，接缝是 600+26k，不是全局 26k。"""
+
+    TARGET_1200 = ("ACGT" * 300)[:1200]
+    CUTS_1044 = [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958,
+                 1044, 1162]
+    CUTS_1046 = [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958,
+                 1046, 1162]
+
+    def _codes(self, cuts: list[int]) -> tuple[set[str], list]:
+        regions, oligos, _ = design.design_target_oligos(
+            self.TARGET_1200,
+            [
+                {"region_id": "target_A", "group": "A", "start": 0, "end": 600},
+                {"region_id": "target_B", "group": "B", "start": 600, "end": 1200},
+            ],
+            {"cuts": cuts, "topology": "circular"},
+            [{"junction_id": "J1", "position": 600},
+             {"junction_id": "J2", "position": 0}],
+        )
+        scaffold = load_fasta(SCAFFOLD_FASTA, topology="circular")
+        staples, _ = design.design_staples(
+            scaffold, oligos,
+            {
+                "scaffold_binding_length": 13,
+                "target_binding_length": 26,
+                "group_spans": {"A": [0, 600], "B": [600, 1200]},
+            },
+            target_sequence=self.TARGET_1200,
+        )
+        nicks = design.build_nicks(
+            oligos, topology="circular", five_prime_phosphate="no",
+            intended_ligation=False,
+        )
+        checks = design.check_design(
+            scaffold, scaffold.sequence, self.TARGET_1200,
+            regions, oligos, staples,
+            junctions=[{"junction_id": "J1", "position": 600},
+                       {"junction_id": "J2", "position": 0}],
+            arm_s=13, arm_t=26, nicks=nicks,
+        )
+        return {c.code for c in checks}, checks
+
+    def test_b_group_seams_are_offset_by_two(self) -> None:
+        seams = design.target_seams({"A": [0, 600], "B": [600, 1200]}, 26, 1200)
+        self.assertIn(1042, seams)
+        self.assertNotIn(1040, seams)  # 1040 只是 A 网格的延伸，不是实际接缝
+        self.assertEqual(len(seams), 48)
+
+    def test_1044_is_too_close_to_b_seam_1042(self) -> None:
+        codes, checks = self._codes(self.CUTS_1044)
+        self.assertIn("nick_too_close_to_seam", codes)
+        messages = [c.message for c in checks if c.code == "nick_too_close_to_seam"]
+        self.assertTrue(any("1042" in m and "2 nt" in m for m in messages), messages)
+
+    def test_1046_clears_the_b_seam(self) -> None:
+        codes, _ = self._codes(self.CUTS_1046)
+        self.assertNotIn("nick_too_close_to_seam", codes)
+        self.assertNotIn("nick_on_seam", codes)
+
+
+class TestValidatorSeamClearance(unittest.TestCase):
+    def test_validator_uses_actual_staple_seams(self) -> None:
+        staples = [{"staple_id": "S1", "target_start": 600, "target_end": 626}]
+        issues = validate.validate_nick_seam_clearance(
+            staples,
+            [{"nick_id": "N1", "genomic_or_target_position": 624}],
+            target_length=1200, clearance=3,
+        )
+        self.assertEqual([i.code for i in issues], ["nick_too_close_to_seam"])
+        self.assertIn("626", issues[0].message)
+
+    def test_validator_allows_four_nt_clearance(self) -> None:
+        staples = [{"staple_id": "S1", "target_start": 600, "target_end": 626}]
+        issues = validate.validate_nick_seam_clearance(
+            staples,
+            [{"nick_id": "N1", "genomic_or_target_position": 630}],
+            target_length=1200, clearance=3,
+        )
+        self.assertEqual(issues, [])
+
+
 if __name__ == "__main__":
     unittest.main()

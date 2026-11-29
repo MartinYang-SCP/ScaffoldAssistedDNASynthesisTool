@@ -62,6 +62,7 @@ __all__ = [
     # 生成
     "design_target_oligos", "design_staples", "build_nicks", "check_design",
     "run_design", "scan_scaffold_phase", "suggest_oligo_cuts",
+    "target_seams",
     "load_config", "find_missing", "find_invalid",
     # 验证
     "validate_plan", "run_validation",
@@ -85,6 +86,7 @@ _LAZY_EXPORTS = {
     "run_design": ("ssdna.design", "run_design"),
     "scan_scaffold_phase": ("ssdna.design", "scan_scaffold_phase"),
     "suggest_oligo_cuts": ("ssdna.design", "suggest_oligo_cuts"),
+    "target_seams": ("ssdna.design", "target_seams"),
     "load_config": ("ssdna.design", "load_config"),
     "find_missing": ("ssdna.design", "find_missing"),
     "find_invalid": ("ssdna.design", "find_invalid"),

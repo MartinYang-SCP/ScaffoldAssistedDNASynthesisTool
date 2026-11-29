@@ -25,9 +25,14 @@ target:
   groups: [A, B]
   # 1200 nt 对称分 A=[0,600)、B=[600,1200)；各 23 条 staple 覆盖 598，各余 2 nt 不锚定
   group_boundaries: [600]
-  # 目标片段是 80–120 nt 的化学合成 oligo（硫代磷酸引物只用于合成 scaffold，
-  # 不用于扩增目标片段）。suggest_oligo_cuts(1200, seams=26k, 40..120) 给出 14 条：
-  oligo_cuts: [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958, 1044, 1162]
+  # 目标片段是 78–120 nt 的化学合成 oligo（硫代磷酸引物只用于合成 scaffold，
+  # 不用于扩增目标片段）。26 nt 臂按组铺：A 从 0、B 从 600，所以接缝是
+  # 0+26k（A）与 600+26k（B）两组网格；600 mod 26 = 2，两组相差 2 nt。
+  # 下面 14 条切点避开了这两组接缝；1044 距 B 接缝 1042 只有 2 nt，
+  # 不满足 nick_seam_clearance=3，所以改用 1046（距 1042 为 4 nt）。
+  oligo_cuts: [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958, 1046, 1162]
+  # nick 与 26 nt 臂接缝的最小间距：3 表示距离必须 >3 nt（至少 4 nt）
+  nick_seam_clearance: 3
   topology: circular               # 目标环状
   boundary_count: 2
   five_prime_phosphate: "no"

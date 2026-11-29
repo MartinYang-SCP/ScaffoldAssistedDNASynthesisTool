@@ -300,7 +300,7 @@ def figure2() -> pathlib.Path:
     text(
         d,
         (60, y + 8),
-        "注意：本图只陈述文件里有什么。哪一段才是实验室实际提供的环状单链 scaffold，文件里没有信息，需你确认。",
+        "注意：本图只陈述 minimalplasmid(1).dna（target 的来源）里有什么。scaffold 已改为独立的 660 nt 线性单链，见 docs/10 与 fig1。",
         22,
         (150, 60, 40),
     )
@@ -634,7 +634,8 @@ def figure5() -> pathlib.Path:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for fn in (figure1, figure2, figure3, figure4, figure5):
+    # fig1 由 tools/make_fig1_structure.py 单独生成（首尾交叉 + 660 线性）
+    for fn in (figure2, figure3, figure4, figure5):
         print("written:", fn())
 
 

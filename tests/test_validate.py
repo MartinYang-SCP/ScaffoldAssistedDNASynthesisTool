@@ -73,7 +73,7 @@ class TestCleanBundlePasses(unittest.TestCase):
             {
                 "sequence_basics", "target_coverage", "group_order",
                 "boundary_spanning", "staple_length", "scaffold_mapping",
-                "target_binding", "nicks",
+                "target_binding", "nicks", "nick_seam_clearance",
             },
         )
 

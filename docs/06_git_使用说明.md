@@ -1,5 +1,9 @@
 # Git 使用说明
 
+> ⚠️ **历史记录 / 已过时**：本文件写作时把 scaffold 当成 1.2 kb 环状单链，实际是
+> **660 nt 线性单链**；目标片段是 **14 条 80–120 nt 化学合成 oligo**（硫代磷酸引物只用于合成 scaffold）。
+> 最新定稿见 [10_线性scaffold与PCR片段设计.md](10_线性scaffold与PCR片段设计.md)。
+
 > 给不熟悉 git 的使用者。**日常只有三条命令**：`git add -A`、`git commit -m "..."`、`git push`。
 
 ## 1. 现在已经做好的部分

@@ -1,7 +1,7 @@
 # scaffold / target 更正（2026-11-29）
 
 > **重大更正**：之前把 `minimalplasmid(1).dna` 当成了 scaffold。实际上：
-> - **scaffold** = 实验室提供的 **660 nt 环状单链**（本文件末尾的序列）；
+> - **scaffold** = 实验室提供的 **660 nt 线性单链**（本文件末尾的序列）；
 > - **target** = `minimalplasmid(1).dna` 的 **1200 nt 序列**。
 
 本文件记录这次语义翻转，以及由此牵连的改动与仍需确认的点。历史文档（00–08）里
@@ -11,7 +11,7 @@
 
 | 项 | 内容 |
 |---|---|
-| scaffold | 660 nt 环状单链，GC 49.4%，序列即单链本体（`data/scaffold.fasta`） |
+| scaffold | 660 nt 线性单链，GC 49.4%，序列即单链本体（`data/scaffold.fasta`） |
 | target | 1200 nt（`minimalplasmid(1).dna` 的**正链**，`data/target.fasta`），环状 |
 | staple | 仍为 39 nt = 13 nt（贴 scaffold）+ 26 nt（贴目标） |
 | 覆盖 | n = 46 条 staple（A 23 / B 23），覆盖 scaffold **598 / 660 nt**（余 62 nt 冗余） |
