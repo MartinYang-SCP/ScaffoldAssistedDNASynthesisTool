@@ -46,7 +46,7 @@ class TestEndToEnd(unittest.TestCase):
         WORK.mkdir(parents=True, exist_ok=True)
         config = DEMO_CONFIG.read_text(encoding="utf-8")
         config = config.replace("outdir: outputs/demo", f"outdir: {WORK.as_posix()}")
-        config = config.replace("data/scaffold.dna", str(ROOT / "data" / "scaffold.dna"))
+        config = config.replace("data/scaffold.fasta", str(ROOT / "data" / "scaffold.fasta"))
         config = config.replace("data/target.fasta", str(ROOT / "data" / "target.fasta"))
         cls.config = WORK / "config.yaml"
         cls.config.write_text(config, encoding="utf-8")
@@ -119,20 +119,23 @@ class TestSubprocessEntryPoint(unittest.TestCase):
 
 
 class TestDataAssets(unittest.TestCase):
-    def test_scaffold_asset_matches_the_original(self) -> None:
-        import hashlib
+    def test_scaffold_asset_is_the_660nt_single_strand(self) -> None:
+        from ssdna.io import load_fasta
 
-        data = (ROOT / "data" / "scaffold.dna").read_bytes()
-        original = (ROOT / "minimalplasmid(1).dna").read_bytes()
-        self.assertEqual(hashlib.sha256(data).hexdigest(),
-                         hashlib.sha256(original).hexdigest())
+        scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
+        self.assertEqual(scaffold.length, 660)
+        self.assertEqual(scaffold.topology, "circular")
+        # 首尾几个碱基与实验室提供的序列一致（防手滑改错）
+        self.assertTrue(scaffold.sequence.startswith("GGCGGGTGTCGGGGCTGGCT"))
+        self.assertTrue(scaffold.sequence.endswith("CTCACGCGGTTGAAG"))
 
-    def test_target_fasta_is_labelled_synthetic(self) -> None:
-        text = (ROOT / "data" / "target.fasta").read_text(encoding="ascii")
-        self.assertTrue(text.startswith(">"))
-        self.assertIn("synthetic", text.splitlines()[0])
-        body = "".join(line for line in text.splitlines() if not line.startswith(">"))
-        self.assertEqual(len(body), 728)
+    def test_target_asset_is_the_minimalplasmid_top_strand(self) -> None:
+        from ssdna.io import load_fasta, load_snapgene
+
+        target = load_fasta(ROOT / "data" / "target.fasta").sequence
+        record = load_snapgene(ROOT / "minimalplasmid(1).dna", backend="raw")
+        self.assertEqual(len(target), 1200)
+        self.assertEqual(target, record.sequence)
 
     def test_config_templates_present(self) -> None:
         self.assertTrue(TEMPLATE_CONFIG.exists())

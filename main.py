@@ -43,10 +43,18 @@ def _resolve(path: str, *, base: pathlib.Path) -> pathlib.Path:
 
 
 def _load_target(cfg: dict[str, Any], *, base: pathlib.Path) -> str:
+    """读目标序列：FASTA 直接读；``.dna``（SnapGene）取文件里存储的正链。
+
+    注意：``.dna`` 是双链，这里取的是**正链**（文件里存的那条）。如果实验室的
+    目标单链其实是负链，需要在 ``target`` 配置里换成负链 FASTA，而不是在程序里猜。
+    """
     source = cfg["target"]["source"]
     if isinstance(source, dict) and "inline" in source:
         return normalize_sequence(source["inline"])
-    return load_fasta(_resolve(str(source), base=base)).sequence
+    path = _resolve(str(source), base=base)
+    if path.suffix.lower() in (".fa", ".fasta", ".fna"):
+        return load_fasta(path).sequence
+    return load_snapgene(path).sequence
 
 
 def _resolve_region(scaffold, cfg: dict[str, Any], strand: str):
@@ -116,7 +124,13 @@ def run(config_path: pathlib.Path, *, verbose: bool = True) -> int:
     # ---- 步骤 1：scaffold ----
     say("[2/8] 读取 scaffold …")
     scaffold_path = _resolve(str(cfg["scaffold"]["file"]), base=base)
-    scaffold = load_snapgene(scaffold_path)
+    if scaffold_path.suffix.lower() in (".fa", ".fasta", ".fna"):
+        # 单链序列用 FASTA 存；拓扑从配置读（实验室提供的是环状单链）
+        scaffold = load_fasta(
+            scaffold_path, topology=str(cfg["scaffold"].get("topology", "circular"))
+        )
+    else:
+        scaffold = load_snapgene(scaffold_path)
     say(f"  {scaffold.id}: {scaffold.length} nt, {scaffold.topology}, "
         f"backend={scaffold.parser_backend}")
 

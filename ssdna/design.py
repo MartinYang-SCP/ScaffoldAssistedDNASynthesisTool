@@ -41,7 +41,7 @@ __all__ = [
 DEFAULT_CONFIG: dict[str, Any] = {
     "schema": "scaffold_staple_design/design_config/v1",
     "scaffold": {
-        "file": "minimalplasmid(1).dna",
+        "file": "data/scaffold.fasta",
         "strand": None,  # "+" | "-"：实验室提供的单链对应文件正链还是负链
         # "whole" 表示整段；[a, b) 表示文件坐标下的一段（b < a 表示跨原点）。
         # 必须显式给出——"整段"也要你写 "whole"，程序不替你假设。
@@ -1090,9 +1090,15 @@ def main(argv: list[str] | None = None) -> int:
         print("\n补齐后重跑；工具不会代入默认值。")
         return 2
 
-    from .io import load_snapgene
+    from .io import load_fasta, load_snapgene
 
-    scaffold = load_snapgene(cfg["scaffold"]["file"])
+    scaffold_path = Path(cfg["scaffold"]["file"])
+    if scaffold_path.suffix.lower() in (".fa", ".fasta", ".fna"):
+        scaffold = load_fasta(
+            scaffold_path, topology=cfg["scaffold"].get("topology", "circular")
+        )
+    else:
+        scaffold = load_snapgene(scaffold_path)
     target_sequence = _load_target(cfg)
     strand = cfg["scaffold"]["strand"]
     inputs = DesignInputs(
@@ -1259,8 +1265,12 @@ def suggest_oligo_cuts(
                         continue
                     if not (min_length <= candidate - prev <= max_length):
                         continue
-                    if i == n - 1 and not (min_length <= L - candidate <= max_length):
-                        continue
+                    # 最后一段是**跨原点的闭合段** [candidate, L) + [0, cuts[0])，
+                    # 长度 = (L - candidate) + cuts[0]，不是线性视角的 L - candidate
+                    if i == n - 1:
+                        closing = (L - candidate) + cuts[0]
+                        if not (min_length <= closing <= max_length):
+                            continue
                     if not spans_seam(prev, candidate):
                         continue
                     best = candidate
@@ -1272,8 +1282,15 @@ def suggest_oligo_cuts(
             cuts.append(best)
             prev = best
         if cuts:
-            last_len = L - cuts[-1]
-            if not (min_length <= last_len <= max_length) or not spans_seam(cuts[-1], L):
+            if topology == "circular":
+                closing = (L - cuts[-1]) + cuts[0]
+                closing_end = cuts[0]
+            else:
+                closing = L - cuts[-1]
+                closing_end = L
+            if not (min_length <= closing <= max_length):
+                return None
+            if not spans_seam(cuts[-1], closing_end):
                 return None
         return sorted(cuts)
 

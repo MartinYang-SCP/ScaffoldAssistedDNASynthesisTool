@@ -65,16 +65,16 @@ python --version                            # 需要 3.10+（用了 `X | None` �
 # 1) 先看"缺参数就停"的行为（这是默认路径）
 python main.py --config config/design_config.yaml
 #   → [1/8] 读取设计参数并校验完整性 …
-#     缺少 7 个必需参数，流程在这里停止 …（退出码 2，不生成任何文件）
+#     缺少 8 个必需参数，流程在这里停止 …（退出码 2，不生成任何文件）
 
-# 2) 跑通完整流程（目标序列是合成序列，不是真实基因）
+# 2) 跑通完整流程（真实数据：660 nt scaffold + 1200 nt 目标）
 python main.py --config config/design_config.demo.yaml
 #   → [1/8]…[8/8] 逐步打印，最后输出设计状态 OK / 验证状态 PASS
 
 # 3) 只跑某个模块
 python -m ssdna.design --demo --scan-phase            # 相位扫描，不生成序列
 python -m ssdna.validate outputs/demo                  # 单独验证一个输出目录
-python -m unittest discover -s tests -v                # 196 个测试
+python -m unittest discover -s tests -v                # 209 个测试
 ```
 
 演示输出在 `outputs/demo/`，验证结果在 `outputs/demo/validation/`。
@@ -87,11 +87,12 @@ python -m unittest discover -s tests -v                # 196 个测试
 .
 ├── main.py                      ★ 唯一入口：8 步工作流
 ├── data/
-│   ├── scaffold.dna             输入：SnapGene 文件（1200 bp 环状）
-│   └── target.fasta             演示用合成目标（728 nt，非真实基因）
+│   ├── scaffold.fasta           输入：实验室提供的 660 nt 环状单链
+│   └── target.fasta             目标：minimalplasmid 的 1200 nt 序列（正链）
+├── minimalplasmid(1).dna        目标序列的原始 SnapGene 文件
 ├── config/
 │   ├── design_config.yaml       模板（关键项为 null → 会停）
-│   └── design_config.demo.yaml  演示配置（合成序列）
+│   └── design_config.demo.yaml  演示配置（660 nt scaffold + 1200 nt 目标）
 ├── ssdna/                       ★ 核心包
 │   ├── models.py                Scaffold / Feature / TargetRegion / TargetOligo / Staple / Nick / Junction
 │   ├── sequence.py              reverse_complement / normalize / 环状切片 / 检查
@@ -103,7 +104,7 @@ python -m unittest discover -s tests -v                # 196 个测试
 │   ├── validate.py              独立验证（只读文件，不 import 生成器）
 │   ├── report.py                FASTA / CSV / JSON 导出
 │   └── cli.py                   `python -m ssdna.cli` 单文件解析入口
-├── tests/                       196 个单元测试
+├── tests/                       209 个单元测试
 ├── outputs/                     运行产物（demo / validation）
 ├── docs/                        各阶段报告 + 5 张图
 └── requirements.txt
@@ -154,9 +155,9 @@ python -m unittest discover -s tests -v                # 196 个测试
 
 ```yaml
 scaffold:
-  file: data/scaffold.dna
-  strand: null            # 实验室的单链对应文件正链(+)还是负链(-)
-  region: null            # "whole" 或 [a,b)：文件坐标下的有效区域，必须显式给
+  file: data/scaffold.fasta   # 660 nt 环状单链
+  strand: null               # 这条序列就是单链本体时填 "+"
+  region: null               # "whole" 或 [a,b)：文件坐标下的有效区域
 staple:
   scaffold_binding_length: 13
   target_binding_length: 26
@@ -165,8 +166,8 @@ staple:
   domain_order: "5p_target_26"
   covered_start: 0
 target:
-  source: null            # FASTA 路径
-  group_boundaries: null  # [364] 表示 A=[0,364)、B=[364,728)
+  source: null            # FASTA 路径，或 .dna（取正链）
+  group_boundaries: null  # [600] 表示 A=[0,600)、B=[600,1200)
   oligo_cuts: null        # nick 位置，不能压 staple 接缝
   topology: circular
   five_prime_phosphate: null
@@ -186,7 +187,7 @@ output:
 - 每条 target oligo 至少跨过一个 staple 臂接缝，nick 不能压在接缝上；
 - 目标长度**不必**是 26 的倍数：26 nt 臂铺不满的部分就是未被锚定的尾巴；
 - `group_pattern: "AB"` 时两组 staple 条数只差 1，因此 `L(A) ≈ L(B)`；
-- `scaffold.region` 不填就停：程序不替你假设"整段 1200 nt 都是 scaffold"。
+- `scaffold.region` 不填就停：程序不替你假设"整段 660 nt 都是 scaffold"。
 
 **连接状态**：`nick` 的 `intended_ligation` 只是设计意图，`circle_closed` 只有在
 `ligation_state == "ligated"`（实验确认）时才为真。程序不会把"计划连接"当成"已经连上"。
@@ -251,12 +252,14 @@ python -m unittest discover -s tests -v      # 196 个
 
 ## 假设与限制（请务必读）
 
-1. **scaffold 的链别与有效区域仍未确定**（`scaffold.strand` 为 null）。选错会让所有 13 nt 臂反向作废。
-2. **目标序列未定**。演示用的是合成序列；真实设计要满足"A/B 交界各被一条 oligo 覆盖"和"nick 避开接缝"。
+1. **scaffold 是实验室提供的 660 nt 环状单链**（`data/scaffold.fasta`），序列就是单链本体，`strand="+"`。
+   若实验室其实给的是反向链，需改成 `"-"`——选错会让所有 13 nt 臂反向作废。
+2. **目标序列取的是 minimalplasmid(1).dna 的"正链"**（文件里存储的那条 1200 nt）。它同样是环状双链质粒，
+   而目标要组装成的是**单链环**——到底取正链还是负链尚未实测确认，当前默认正链。
 3. **A/B 长度必须接近**（`|n_A − n_B| ≤ 1`），因为 13 nt 块严格交替。若真实需求是 2:1，需要改分组模式，
    那时"13+13 成对"只在局部成立，要重新定义铺法。
 4. **折返处是一个 180° 的骨架转角**，其能量代价本模块不评估。
-5. **13 nt 臂单独结合的 Tm 偏低**（演示里 29–56 °C），结构稳定性靠几十条 staple 的协同；
+5. **13 nt 臂单独结合的 Tm 偏低**（660 scaffold 下 mean 40.7 °C、范围 27–56 °C），结构稳定性靠几十条 staple 的协同；
    本模块只报 Tm 分布，不判断"会不会散"。
 6. **热力学工具未接**：IDT / NUPACK 只生成了输入文件，状态是 `not_run`，报告里没有任何伪造结果。
    这两个工具也**不能**验证连接化学。

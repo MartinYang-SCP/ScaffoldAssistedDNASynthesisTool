@@ -1,15 +1,15 @@
 # ============================================================================
-# 演示配置：目标序列是**合成序列**（data/target.fasta），仅用于跑通流程。
+# 演示配置：真实输入 —— scaffold 是实验室提供的 660 nt 环状单链（data/scaffold.fasta），
+# 目标是 minimalplasmid 的 1200 nt 序列（data/target.fasta，正链）。
 #   python main.py --config config/design_config.demo.yaml
-# 真实设计请复制 design_config.yaml，把下面每个 null 填上真实值。
 # ============================================================================
 schema: scaffold_staple_design/design_config/v1
 is_demo: true
 
 scaffold:
-  file: data/scaffold.dna
-  strand: "+"          # 演示用；真实值待 Q2 确认
-  region: "whole"      # 演示：整段 1200 nt 都是工作模板（真实设计必须确认）
+  file: data/scaffold.fasta        # 660 nt 环状单链（实验室提供，5'→3'）
+  strand: "+"                      # 这条序列本身就是单链本体
+  region: "whole"                  # 整段 660 nt 都作为工作模板
   topology: circular
 
 staple:
@@ -21,11 +21,12 @@ staple:
   covered_start: 0
 
 target:
-  source: data/target.fasta
+  source: data/target.fasta        # minimalplasmid 1200 nt 正链（链别待确认）
   groups: [A, B]
-  group_boundaries: [364]
-  # suggest_oligo_cuts(728, seams=26k, 40..120) 给出的建议值
-  oligo_cuts: [108, 212, 316, 420, 524, 628]
+  # 1200 nt 对称分 A=[0,600)、B=[600,1200)；各 23 条 staple 覆盖 598，各余 2 nt 不锚定
+  group_boundaries: [600]
+  # suggest_oligo_cuts(1200, seams=26k, 40..120) 给出的建议值（15 条 oligo）
+  oligo_cuts: [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958, 1044, 1162]
   topology: circular
   boundary_count: 2
   five_prime_phosphate: "no"

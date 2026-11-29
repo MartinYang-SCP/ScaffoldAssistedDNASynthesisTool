@@ -1,12 +1,13 @@
 # ============================================================================
-# 设计配置模板 —— 直接跑这个文件会**在第 3 步停下**，并列出所有 null 项。
-# 想要跑通流程请用 design_config.demo.yaml（里面是合成序列）。
+# 设计配置模板 —— 直接跑这个文件会**停下**，并列出所有 null 项。
+# 想要跑通流程请用 design_config.demo.yaml（scaffold 660 nt + 目标 1200 nt）。
 # ============================================================================
 schema: scaffold_staple_design/design_config/v1
 
 scaffold:
-  file: data/scaffold.dna
-  # 实验室提供的环状单链对应文件里的正链（+）还是负链（-）。
+  # 实验室提供的环状单链（FASTA 存序列，拓扑由下面 topology 指定）
+  file: data/scaffold.fasta
+  # 这条序列就是单链本体时填 "+"；若它其实是某文件负链的反向，填 "-"。
   # 选错会让所有 13 nt 臂全部反向，必须实测确认。
   strand: null
   # 文件坐标下的有效区域："whole" 或 [a, b)（b < a 表示跨原点）
@@ -26,10 +27,10 @@ staple:
   covered_start: 0
 
 target:
-  # FASTA 路径；null = 还没定目标序列
+  # 目标序列：FASTA（直接读），或 .dna（取文件里存储的正链）
   source: null
   groups: [A, B]
-  # A/B 分界（目标坐标）：[364] 表示 A=[0,364)、B=[364,728)
+  # A/B 分界（目标坐标）：[600] 表示 A=[0,600)、B=[600,1200)
   group_boundaries: null
   # 目标坐标上的 nick 位置；不要落在 26 nt 臂接缝上
   # 可用 suggest_oligo_cuts() 生成建议（只建议，需你确认）

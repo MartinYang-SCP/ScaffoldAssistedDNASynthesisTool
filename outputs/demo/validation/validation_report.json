@@ -3,18 +3,18 @@
   "status": "PASS",
   "validated_directory": "D:\\THU\\大四上\\核酸纳米材料\\小课题\\outputs\\demo",
   "input_files": {
-    "target": "b4d4dae1d4d35adfc504c27f827dc55abeefac681e9128e7252d1165dec00f5e",
-    "scaffold": "803f2c845b21d11b00d8cb46a9e72f2843b0e61977041e58d4a1b51d3007fb0d",
-    "oligos": "837d860aee0b387058a9539393061cbbc1adae04b7fe597b825b02573a844fb2",
-    "staples": "61ea46e5e239a9af0d6c59642aad72c01c7fcbed9c4e9b93c482b7d0ec5e52af",
-    "nicks": "82a5b74fc9a0270fe4f5ccd4c5fcf14b4b99a5e543f0572c4d66771676902819"
+    "target": "aee2f2340b3850b63d26d569605be465af6e884936c1252797a74ff32a50cdd4",
+    "scaffold": "841fc0b3a23806cfe5eed2215aec6172cc958e46bc3c00a67b7ee00666749dde",
+    "oligos": "6dad02d7e4f1074527454d91cce34b834e61bdc5170fef661f10c9c75be3c143",
+    "staples": "845d8aa689d4d9fd7f8b2723439a46a2dd81b4e951e5ff7803c7199f8389b2f0",
+    "nicks": "e644eb4b1d60babe023d6e4ebce0db6be61019fdcd6b1c6a138fd8ebd0274705"
   },
   "topology": "circular",
   "counts": {
-    "oligos": 6,
+    "oligos": 14,
     "boundary_oligos": 2,
-    "staples": 28,
-    "nicks": 6,
+    "staples": 46,
+    "nicks": 14,
     "issues": {
       "error": 0,
       "warning": 0,
@@ -22,8 +22,8 @@
     }
   },
   "coverage": {
-    "target_length": 728,
-    "covered_bases": 728,
+    "target_length": 1200,
+    "covered_bases": 1200,
     "uncovered_bases": 0,
     "overlapping_bases": 0,
     "coverage_fraction": 1.0,

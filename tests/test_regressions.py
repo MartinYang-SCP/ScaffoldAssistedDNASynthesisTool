@@ -17,11 +17,11 @@ if _VENDORED.exists():
 
 import main as cli  # noqa: E402
 from ssdna import design, validate  # noqa: E402
-from ssdna.io import load_snapgene  # noqa: E402
+from ssdna.io import load_fasta, load_snapgene  # noqa: E402
 from ssdna.mapping import PlanConfig, plan_assembly  # noqa: E402
 from ssdna.sequence import reverse_complement  # noqa: E402
 
-DNA_FILE = ROOT / "data" / "scaffold.dna"
+SCAFFOLD_FASTA = ROOT / "data" / "scaffold.fasta"
 TARGET = ("ACGT" * 182)[:728]
 
 
@@ -35,7 +35,7 @@ def _oligos_and_staples(domain_order: str = "5p_target_26"):
         {"cuts": [108, 212, 316, 420, 524, 628], "topology": "circular"},
         [{"junction_id": "J1", "position": 364}, {"junction_id": "J2", "position": 0}],
     )
-    scaffold = load_snapgene(DNA_FILE)
+    scaffold = load_fasta(SCAFFOLD_FASTA, topology="circular")
     staples, _ = design.design_staples(
         scaffold,
         oligos,
@@ -97,12 +97,12 @@ class TestRegionMustBeExplicit(unittest.TestCase):
         self.assertIn("scaffold.region", design.find_missing(cfg))
 
     def test_whole_and_subregion(self) -> None:
-        scaffold = load_snapgene(DNA_FILE)
+        scaffold = load_fasta(SCAFFOLD_FASTA, topology="circular")
         whole, mode, bounds = cli._resolve_region(
             scaffold, {"scaffold": {"region": "whole"}}, "+")
         self.assertEqual(mode, "whole")
         self.assertIsNone(bounds)
-        self.assertEqual(len(whole), 1200)
+        self.assertEqual(len(whole), 660)
 
         piece, mode, bounds = cli._resolve_region(
             scaffold, {"scaffold": {"region": [100, 400]}}, "+")
@@ -111,13 +111,13 @@ class TestRegionMustBeExplicit(unittest.TestCase):
         self.assertEqual(piece, scaffold.sequence[100:400])
 
     def test_reversed_strand_flips_the_subregion(self) -> None:
-        scaffold = load_snapgene(DNA_FILE)
+        scaffold = load_fasta(SCAFFOLD_FASTA, topology="circular")
         piece, _, _ = cli._resolve_region(
             scaffold, {"scaffold": {"region": [100, 400]}}, "-")
         self.assertEqual(piece, reverse_complement(scaffold.sequence[100:400]))
 
     def test_bad_region_is_rejected(self) -> None:
-        scaffold = load_snapgene(DNA_FILE)
+        scaffold = load_fasta(SCAFFOLD_FASTA, topology="circular")
         with self.assertRaises(ValueError):
             cli._resolve_region(scaffold, {"scaffold": {"region": "most"}}, "+")
 

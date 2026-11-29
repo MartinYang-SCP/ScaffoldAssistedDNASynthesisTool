@@ -1,6 +1,6 @@
 schema: scaffold_staple_design/design_config/v1
 scaffold:
-  file: data/scaffold.dna
+  file: data/scaffold.fasta
   strand: +
   region: whole
   topology: circular
@@ -17,14 +17,22 @@ target:
   - A
   - B
   group_boundaries:
-  - 364
+  - 600
   oligo_cuts:
-  - 108
-  - 212
-  - 316
-  - 420
-  - 524
-  - 628
+  - 82
+  - 160
+  - 240
+  - 320
+  - 400
+  - 480
+  - 560
+  - 640
+  - 720
+  - 800
+  - 880
+  - 958
+  - 1044
+  - 1162
   topology: circular
   boundary_count: 2
   five_prime_phosphate: 'no'

@@ -17,7 +17,7 @@ if _VENDORED.exists():
 
 import main as cli  # noqa: E402
 from ssdna import design, validate  # noqa: E402
-from ssdna.io import load_snapgene  # noqa: E402
+from ssdna.io import load_fasta, load_snapgene  # noqa: E402
 from ssdna.mapping import PlanConfig, plan_assembly  # noqa: E402
 from ssdna.sequence import (  # noqa: E402
     normalize_sequence,
@@ -28,7 +28,7 @@ TMP = ROOT / "build" / "tmp" / "pro_audit"
 
 
 def _demo_inputs():
-    scaffold = load_snapgene(ROOT / "data" / "scaffold.dna")
+    scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
     cfg = design.demo_config(design.DEFAULT_CONFIG)
     target = cfg["target"]["source"]["inline"]
     working, _, _ = cli._resolve_region(scaffold, cfg, "+")
@@ -42,7 +42,7 @@ class TestRegionSubregion(unittest.TestCase):
     """C1：region 子区段必须真正进入 staple 生成。"""
 
     def test_subregion_design_is_consistent(self) -> None:
-        scaffold = load_snapgene(ROOT / "data" / "scaffold.dna")
+        scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
         cfg = design.demo_config(design.DEFAULT_CONFIG)
         cfg["scaffold"]["region"] = [100, 500]
         target = cfg["target"]["source"]["inline"]
@@ -64,22 +64,22 @@ class TestRegionSubregion(unittest.TestCase):
             self.assertLess(s["scaffold_start"] + s["scaffold_length"], 400)
 
     def test_empty_region_is_rejected(self) -> None:
-        scaffold = load_snapgene(ROOT / "data" / "scaffold.dna")
+        scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
         with self.assertRaises(ValueError):
             cli._resolve_region(scaffold, {"scaffold": {"region": [5, 5]}}, "+")
 
     def test_linear_scaffold_does_not_wrap(self) -> None:
-        scaffold = load_snapgene(ROOT / "data" / "scaffold.dna")
+        scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
         scaffold.topology = "linear"
         with self.assertRaises(IndexError):
-            cli._resolve_region(scaffold, {"scaffold": {"region": [1190, 10]}}, "+")
+            cli._resolve_region(scaffold, {"scaffold": {"region": [650, 10]}}, "+")
 
 
 class TestPatternCountValidation(unittest.TestCase):
     """agent1-C1：分组模式与目标跨度不一致时必须报错。"""
 
     def test_uneven_groups_are_rejected(self) -> None:
-        scaffold = load_snapgene(ROOT / "data" / "scaffold.dna")
+        scaffold = load_fasta(ROOT / "data" / "scaffold.fasta", topology="circular")
         cfg = design.demo_config(design.DEFAULT_CONFIG)
         cfg["target"]["group_boundaries"] = [26]  # A 26 nt，B 702 nt，AB 交替无法满足
         target = cfg["target"]["source"]["inline"]
