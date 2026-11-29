@@ -25,13 +25,9 @@ target:
   groups: [A, B]
   # 1200 nt 对称分 A=[0,600)、B=[600,1200)；各 23 条 staple 覆盖 598，各余 2 nt 不锚定
   group_boundaries: [600]
-  # 4 条目标片段（PCR 产物），其中 2 条跨 A/B 交界：
-  #   段1 [300,601)  跨 J1=600（boundary）
-  #   段2 [601,900)  普通
-  #   段3 [900,1199) 普通
-  #   段4 [1199,1500) = [1199,1200)+[0,300) 跨 J2=0（boundary）
-  # 每段约 300 nt；切点均避开 26 nt 臂接缝。
-  oligo_cuts: [300, 601, 900, 1199]
+  # 目标片段是 80–120 nt 的化学合成 oligo（硫代磷酸引物只用于合成 scaffold，
+  # 不用于扩增目标片段）。suggest_oligo_cuts(1200, seams=26k, 40..120) 给出 14 条：
+  oligo_cuts: [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958, 1044, 1162]
   topology: circular               # 目标环状
   boundary_count: 2
   five_prime_phosphate: "no"

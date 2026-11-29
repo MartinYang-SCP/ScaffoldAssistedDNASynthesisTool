@@ -765,14 +765,6 @@ def run_design(
 
     payload = to_report(inputs, regions, oligos, staples, junction_defs,
                         checks_1 + checks_2 + checks_3, nicks)
-
-    # PCR 引物：每个目标片段一对（forward 5′ 硫代磷酸 + reverse 5′ 磷酸化）
-    from .primers import design_primers, primers_to_dicts
-
-    primers = design_primers(
-        inputs.target_sequence, oligos, topology=cfg["target"]["topology"]
-    )
-    payload["primers"] = primers_to_dicts(primers)
     payload["_sequences"] = {
         "target": inputs.target_sequence,
         "scaffold_working": inputs.working_sequence,
@@ -1007,17 +999,6 @@ def write_outputs(payload: dict[str, Any], outdir: Path) -> dict[str, Path]:
                 n["ligation_state"],
             ])
     paths["nicks_csv"] = nicks_csv
-
-    # PCR 引物表：每条 fragment 一对（forward 5′ PS + reverse 5′ 磷酸化）
-    primers_csv = outdir / "primers.csv"
-    from .primers import PRIMER_COLUMNS
-
-    with primers_csv.open("w", encoding="utf-8-sig", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=PRIMER_COLUMNS)
-        writer.writeheader()
-        for primer in payload.get("primers", []):
-            writer.writerow({key: primer.get(key, "") for key in PRIMER_COLUMNS})
-    paths["primers_csv"] = primers_csv
 
     yaml_path = outdir / "design_config.yaml"
     try:

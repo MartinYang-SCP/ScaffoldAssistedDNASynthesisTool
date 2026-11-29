@@ -19,10 +19,20 @@ target:
   group_boundaries:
   - 600
   oligo_cuts:
-  - 300
-  - 601
-  - 900
-  - 1199
+  - 82
+  - 160
+  - 240
+  - 320
+  - 400
+  - 480
+  - 560
+  - 640
+  - 720
+  - 800
+  - 880
+  - 958
+  - 1044
+  - 1162
   topology: circular
   boundary_count: 2
   five_prime_phosphate: 'no'

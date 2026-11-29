@@ -1,7 +1,10 @@
-"""PCR 引物设计：用「一条硫代磷酸引物 + 一条磷酸化引物」制备单链目标片段。
+"""PCR 引物设计：用「一条硫代磷酸引物 + 一条磷酸化引物」制备单链 scaffold。
 
-老师的方案：目标片段不再是 80–120 nt 的化学合成 oligo，而是用 PCR 扩增出 300–600 nt
-的双链片段，再用 λ exonuclease 从 5′-磷酸端消化掉一条链，得到单链目标片段。
+**用途澄清**：硫代磷酸引物是用于合成 660 nt scaffold 的，**不是**扩增目标片段。
+目标片段是 80–120 nt 的化学合成 oligo，直接订购即可，不需要 PCR。
+
+老师方案：用 PCR 扩增 660 nt 的双链 scaffold 片段，再用 λ exonuclease 从 5′-磷酸端
+消化掉一条链，得到单链 scaffold。
 
 - **forward 引物**：序列 = 目标正链 ``[start, start+L)``，5′ 端带 n 个硫代磷酸（PS）修饰。
   PS 保护正链不被 λ exonuclease 消化。
@@ -22,7 +25,7 @@ from typing import Any, Iterable
 from .sequence import get_circular_subsequence, gc_content, reverse_complement
 from .thermo import tm_nn
 
-__all__ = ["Primer", "design_primers", "PRIMER_COLUMNS"]
+__all__ = ["Primer", "design_primers", "design_scaffold_primers", "PRIMER_COLUMNS"]
 
 PRIMER_COLUMNS = [
     "primer_id", "fragment_id", "direction", "sequence", "length", "tm_c",

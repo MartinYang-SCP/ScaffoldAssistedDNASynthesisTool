@@ -87,8 +87,10 @@ python -m unittest discover -s tests -v                # 219 个测试
 .
 ├── main.py                      ★ 唯一入口：8 步工作流
 ├── data/
-│   ├── scaffold.fasta           输入：实验室提供的 660 nt 线性单链
-│   └── target.fasta             目标：minimalplasmid 的 1200 nt 序列（正链）
+│   ├── scaffold.fasta           660 nt 线性单链
+│   ├── target_no_ars.fasta      1200 nt 正链（无 ARS，大肠扩增）★ 推荐
+│   ├── target_with_ars.fasta    1470 nt（含 ARS1，仅参考；缺口见 docs/10）
+│   └── target.fasta             同 target_no_ars（兼容旧路径）
 ├── minimalplasmid(1).dna        目标序列的原始 SnapGene 文件
 ├── config/
 │   ├── design_config.yaml       模板（关键项为 null → 会停）
