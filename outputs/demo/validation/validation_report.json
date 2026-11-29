@@ -5,16 +5,16 @@
   "input_files": {
     "target": "aee2f2340b3850b63d26d569605be465af6e884936c1252797a74ff32a50cdd4",
     "scaffold": "841fc0b3a23806cfe5eed2215aec6172cc958e46bc3c00a67b7ee00666749dde",
-    "oligos": "6dad02d7e4f1074527454d91cce34b834e61bdc5170fef661f10c9c75be3c143",
+    "oligos": "9fd0ea3585c6344f91b8ba2a9127cef695fc492b7d2a0a213d8e5d6f806ec0ee",
     "staples": "845d8aa689d4d9fd7f8b2723439a46a2dd81b4e951e5ff7803c7199f8389b2f0",
-    "nicks": "e644eb4b1d60babe023d6e4ebce0db6be61019fdcd6b1c6a138fd8ebd0274705"
+    "nicks": "258636fc3027a4c3b9ae294ca7aafc1ceced505e8051f6cccce738bb39e5cd90"
   },
   "topology": "circular",
   "counts": {
-    "oligos": 14,
+    "oligos": 4,
     "boundary_oligos": 2,
     "staples": 46,
-    "nicks": 14,
+    "nicks": 4,
     "issues": {
       "error": 0,
       "warning": 0,

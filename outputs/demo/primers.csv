@@ -1,0 +1,9 @@
+﻿primer_id,fragment_id,direction,sequence,length,tm_c,gc_percent,target_start,target_end,five_prime_modification,notes
+T01_F,T01,forward,GGTGTAGGTCGTTCGCTCCA,20,59.25,60.0,300,320,phosphorothioate x3 (5′),保留正链；PS 端抗 λ exonuclease
+T01_R,T01,reverse,GGTTTGTTTGCCGGATCAAG,20,55.36,50.0,581,601,5′-phosphate (/5Phos/),负链 5′ 磷酸化；λ exonuclease 从此端消化负链
+T02_F,T02,forward,ACCGCTGGTAGCGGTGGTTT,20,61.87,60.0,601,621,phosphorothioate x3 (5′),保留正链；PS 端抗 λ exonuclease
+T02_R,T02,reverse,AGGTGGTGCCGGACAACACC,20,62.43,65.0,880,900,5′-phosphate (/5Phos/),GC>60%
+T03_F,T03,forward,GGTCCTGGACCGCGCTGATG,20,62.99,70.0,900,920,phosphorothioate x3 (5′),GC>60%
+T03_R,T03,reverse,CTGCAGGCATGCAAGCTTGG,20,60.23,60.0,1179,1199,5′-phosphate (/5Phos/),负链 5′ 磷酸化；λ exonuclease 从此端消化负链
+T04_F,T04,forward,GTCGACTCTAGAGGATCCCG,20,55.89,60.0,1199,19,phosphorothioate x3 (5′),3′端GC过高
+T04_R,T04,reverse,GAACTGAGATACCTACAGCG,20,52.56,50.0,280,300,5′-phosphate (/5Phos/),Tm<55°C; 3′端GC过高

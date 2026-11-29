@@ -3,7 +3,7 @@
 - 结论：**PASS**
 - 验证目录：`D:\THU\大四上\核酸纳米材料\小课题\outputs\demo`
 - 拓扑：circular
-- oligo 14 条（其中跨界 2 条）、staple 46 条、nick 14 条
+- oligo 4 条（其中跨界 2 条）、staple 46 条、nick 4 条
 - 错误 0、警告 0、提示 0
 
 ## 目标覆盖

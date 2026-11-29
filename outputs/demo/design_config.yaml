@@ -3,7 +3,7 @@ scaffold:
   file: data/scaffold.fasta
   strand: +
   region: whole
-  topology: circular
+  topology: linear
 staple:
   scaffold_binding_length: 13
   target_binding_length: 26
@@ -19,20 +19,10 @@ target:
   group_boundaries:
   - 600
   oligo_cuts:
-  - 82
-  - 160
-  - 240
-  - 320
-  - 400
-  - 480
-  - 560
-  - 640
-  - 720
-  - 800
-  - 880
-  - 958
-  - 1044
-  - 1162
+  - 300
+  - 601
+  - 900
+  - 1199
   topology: circular
   boundary_count: 2
   five_prime_phosphate: 'no'

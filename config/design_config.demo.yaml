@@ -1,16 +1,16 @@
 # ============================================================================
-# 演示配置：真实输入 —— scaffold 是实验室提供的 660 nt 环状单链（data/scaffold.fasta），
-# 目标是 minimalplasmid 的 1200 nt 序列（data/target.fasta，正链）。
+# 演示配置：真实输入 —— scaffold 是实验室提供的 660 nt **线性**单链（data/scaffold.fasta），
+# 目标是 minimalplasmid 的 1200 nt 序列（data/target.fasta，正链，环状）。
 #   python main.py --config config/design_config.demo.yaml
 # ============================================================================
 schema: scaffold_staple_design/design_config/v1
 is_demo: true
 
 scaffold:
-  file: data/scaffold.fasta        # 660 nt 环状单链（实验室提供，5'→3'）
+  file: data/scaffold.fasta        # 660 nt 线性单链（实验室提供，5'→3'）
   strand: "+"                      # 这条序列本身就是单链本体
-  region: "whole"                  # 整段 660 nt 都作为工作模板
-  topology: circular
+  region: "whole"                  # 整段 660 nt 作为工作模板
+  topology: linear                 # scaffold 是线性的，不支持跨原点回绕
 
 staple:
   scaffold_binding_length: 13
@@ -25,9 +25,14 @@ target:
   groups: [A, B]
   # 1200 nt 对称分 A=[0,600)、B=[600,1200)；各 23 条 staple 覆盖 598，各余 2 nt 不锚定
   group_boundaries: [600]
-  # suggest_oligo_cuts(1200, seams=26k, 40..120) 给出的建议值（15 条 oligo）
-  oligo_cuts: [82, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 958, 1044, 1162]
-  topology: circular
+  # 4 条目标片段（PCR 产物），其中 2 条跨 A/B 交界：
+  #   段1 [300,601)  跨 J1=600（boundary）
+  #   段2 [601,900)  普通
+  #   段3 [900,1199) 普通
+  #   段4 [1199,1500) = [1199,1200)+[0,300) 跨 J2=0（boundary）
+  # 每段约 300 nt；切点均避开 26 nt 臂接缝。
+  oligo_cuts: [300, 601, 900, 1199]
+  topology: circular               # 目标环状
   boundary_count: 2
   five_prime_phosphate: "no"
   intended_ligation: false

@@ -448,6 +448,20 @@ def design_staples(
                   f"需要覆盖 {covered} nt，超过 scaffold 长度 {L}")
         )
 
+    # 线性 scaffold：覆盖区必须完整落在 [0, L) 内，不跨原点（环状才允许回绕）
+    circular = getattr(scaffold, "topology", "circular") == "circular"
+    if not circular:
+        for index in range(n_total):
+            raw = covered_start + covered - index * arm_s - arm_s
+            if raw < 0 or raw + arm_s > L:
+                checks.append(Check(
+                    "error", "scaffold_overflow",
+                    f"第 {index + 1} 条 staple 的 scaffold 区间 [{raw}, {raw + arm_s}) "
+                    f"越界（线性 scaffold 长度 {L}，覆盖区起点 {covered_start}）",
+                ))
+        if any(c.code == "scaffold_overflow" for c in checks):
+            return [], checks
+
     target_seq = normalize_sequence(target_sequence) if target_sequence else None
     if target_seq is not None:
         for group in ("A", "B"):
@@ -466,7 +480,8 @@ def design_staples(
 
         p_start = index * arm_s
         raw_start = covered_start + covered - p_start - arm_s
-        s_start = raw_start % L
+        # 环状 scaffold 回绕到 [0, L)；线性 scaffold 不回绕（越界已在上方拦下）
+        s_start = raw_start % L if circular else raw_start
         scaffold_site = BindingSite(
             molecule="scaffold", start=s_start, end=s_start + arm_s,
             strand="-", molecule_length=L,
@@ -750,6 +765,14 @@ def run_design(
 
     payload = to_report(inputs, regions, oligos, staples, junction_defs,
                         checks_1 + checks_2 + checks_3, nicks)
+
+    # PCR 引物：每个目标片段一对（forward 5′ 硫代磷酸 + reverse 5′ 磷酸化）
+    from .primers import design_primers, primers_to_dicts
+
+    primers = design_primers(
+        inputs.target_sequence, oligos, topology=cfg["target"]["topology"]
+    )
+    payload["primers"] = primers_to_dicts(primers)
     payload["_sequences"] = {
         "target": inputs.target_sequence,
         "scaffold_working": inputs.working_sequence,
@@ -984,6 +1007,17 @@ def write_outputs(payload: dict[str, Any], outdir: Path) -> dict[str, Path]:
                 n["ligation_state"],
             ])
     paths["nicks_csv"] = nicks_csv
+
+    # PCR 引物表：每条 fragment 一对（forward 5′ PS + reverse 5′ 磷酸化）
+    primers_csv = outdir / "primers.csv"
+    from .primers import PRIMER_COLUMNS
+
+    with primers_csv.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=PRIMER_COLUMNS)
+        writer.writeheader()
+        for primer in payload.get("primers", []):
+            writer.writerow({key: primer.get(key, "") for key in PRIMER_COLUMNS})
+    paths["primers_csv"] = primers_csv
 
     yaml_path = outdir / "design_config.yaml"
     try:

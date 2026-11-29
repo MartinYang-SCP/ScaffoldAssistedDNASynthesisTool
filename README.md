@@ -67,14 +67,14 @@ python main.py --config config/design_config.yaml
 #   → [1/8] 读取设计参数并校验完整性 …
 #     缺少 8 个必需参数，流程在这里停止 …（退出码 2，不生成任何文件）
 
-# 2) 跑通完整流程（真实数据：660 nt scaffold + 1200 nt 目标）
+# 2) 跑通完整流程（真实数据：660 nt 线性 scaffold + 1200 nt 目标）
 python main.py --config config/design_config.demo.yaml
 #   → [1/8]…[8/8] 逐步打印，最后输出设计状态 OK / 验证状态 PASS
 
 # 3) 只跑某个模块
 python -m ssdna.design --demo --scan-phase            # 相位扫描，不生成序列
 python -m ssdna.validate outputs/demo                  # 单独验证一个输出目录
-python -m unittest discover -s tests -v                # 209 个测试
+python -m unittest discover -s tests -v                # 219 个测试
 ```
 
 演示输出在 `outputs/demo/`，验证结果在 `outputs/demo/validation/`。
@@ -87,7 +87,7 @@ python -m unittest discover -s tests -v                # 209 个测试
 .
 ├── main.py                      ★ 唯一入口：8 步工作流
 ├── data/
-│   ├── scaffold.fasta           输入：实验室提供的 660 nt 环状单链
+│   ├── scaffold.fasta           输入：实验室提供的 660 nt 线性单链
 │   └── target.fasta             目标：minimalplasmid 的 1200 nt 序列（正链）
 ├── minimalplasmid(1).dna        目标序列的原始 SnapGene 文件
 ├── config/
@@ -104,7 +104,7 @@ python -m unittest discover -s tests -v                # 209 个测试
 │   ├── validate.py              独立验证（只读文件，不 import 生成器）
 │   ├── report.py                FASTA / CSV / JSON 导出
 │   └── cli.py                   `python -m ssdna.cli` 单文件解析入口
-├── tests/                       209 个单元测试
+├── tests/                       219 个单元测试
 ├── outputs/                     运行产物（demo / validation）
 ├── docs/                        各阶段报告 + 5 张图
 └── requirements.txt
@@ -155,7 +155,7 @@ python -m unittest discover -s tests -v                # 209 个测试
 
 ```yaml
 scaffold:
-  file: data/scaffold.fasta   # 660 nt 环状单链
+  file: data/scaffold.fasta   # 660 nt 线性单链
   strand: null               # 这条序列就是单链本体时填 "+"
   region: null               # "whole" 或 [a,b)：文件坐标下的有效区域
 staple:
@@ -252,7 +252,7 @@ python -m unittest discover -s tests -v      # 196 个
 
 ## 假设与限制（请务必读）
 
-1. **scaffold 是实验室提供的 660 nt 环状单链**（`data/scaffold.fasta`），序列就是单链本体，`strand="+"`。
+1. **scaffold 是实验室提供的 660 nt 线性单链**（`data/scaffold.fasta`），序列就是单链本体，`strand="+"`；线性拓扑不支持跨原点回绕。
    若实验室其实给的是反向链，需改成 `"-"`——选错会让所有 13 nt 臂反向作废。
 2. **目标序列取的是 minimalplasmid(1).dna 的"正链"**（文件里存储的那条 1200 nt）。它同样是环状双链质粒，
    而目标要组装成的是**单链环**——到底取正链还是负链尚未实测确认，当前默认正链。
