@@ -16,7 +16,7 @@
 | staple | 仍为 39 nt = 13 nt（贴 scaffold）+ 26 nt（贴目标） |
 | 覆盖 | n = 46 条 staple（A 23 / B 23），覆盖 scaffold **598 / 660 nt**（余 62 nt 冗余） |
 | target 分段 | A=[0,598)、B=[598,1200)：A 正好 23 条臂；B 602 nt，23 条臂覆盖 598，末尾 4 nt 不锚定 |
-| target oligo | 14 条（跨界 2 条），长度 78–120 nt |
+| target oligo | 23 条（跨界 2 条），长度 52–56 nt；切点在 13 mod 26，nick 居中 |
 
 ## 二、代码改动
 
@@ -29,7 +29,7 @@
 4. `config/design_config.demo.yaml`：改为真实数据（scaffold 660 / target 1200）。
 5. **连带修了一个 bug**：`suggest_oligo_cuts` 对**环状**目标的闭合段（跨原点那段）
    长度判断错误——之前生成的最后一条 oligo 221 nt、超过 max_length 120。现在环状
-   闭合段按 `(L − 末切点) + 首切点` 计算，14 条 oligo 全部落在 78–120 nt。
+   闭合段按 `(L − 末切点) + 首切点` 计算。当前定稿用 23 条 52–56 nt、切点 13 mod 26。
 
 ## 三、测试
 

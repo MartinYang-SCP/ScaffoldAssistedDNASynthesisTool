@@ -19,25 +19,34 @@ target:
   group_boundaries:
   - 598
   oligo_cuts:
-  - 82
-  - 160
-  - 240
-  - 320
-  - 400
-  - 480
-  - 560
-  - 640
-  - 720
-  - 800
-  - 880
-  - 958
-  - 1044
-  - 1162
+  - 13
+  - 65
+  - 117
+  - 169
+  - 221
+  - 273
+  - 325
+  - 377
+  - 429
+  - 481
+  - 533
+  - 585
+  - 637
+  - 689
+  - 741
+  - 793
+  - 845
+  - 897
+  - 949
+  - 1001
+  - 1053
+  - 1105
+  - 1157
   topology: circular
   boundary_count: 2
   five_prime_phosphate: 'no'
   intended_ligation: false
-  nick_seam_clearance: 3
+  nick_seam_clearance: 12
 analysis:
   tm: true
   na_mM: 50.0
