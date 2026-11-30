@@ -1,0 +1,48 @@
+# ============================================================================
+# 26 nt 版本：46 条 target fragments（45×26 + 1×30），46 条 staples。
+#   python main.py --config config/design_config.26nt.yaml
+#
+# 切点全部在 13 mod 26：每个 nick 落在 26 nt target arm 的正中间（13/13）。
+# 常规片段只有两个 13 nt 半臂；闭合片段 T46 含 B 末端 4 nt linker。
+# J1=598 在 T23(585-611) 内；J2=0 在 T46(1183-1213) 内。
+# ============================================================================
+schema: scaffold_staple_design/design_config/v1
+
+scaffold:
+  file: data/scaffold.fasta        # 660 nt 线性单链（实验室提供，5'→3'）
+  strand: "+"
+  region: "whole"
+  topology: linear
+
+staple:
+  scaffold_binding_length: 13
+  target_binding_length: 26
+  total_length: 39
+  group_pattern: "AB"
+  domain_order: "5p_target_26"
+  covered_start: 0
+
+target:
+  source: data/target.fasta        # minimalplasmid 1200 nt 正链
+  groups: [A, B]
+  group_boundaries: [598]          # A=[0,598)、B=[598,1200)
+  oligo_cuts: [13, 39, 65, 91, 117, 143, 169, 195, 221, 247, 273, 299,
+               325, 351, 377, 403, 429, 455, 481, 507, 533, 559, 585,
+               611, 637, 663, 689, 715, 741, 767, 793, 819, 845, 871,
+               897, 923, 949, 975, 1001, 1027, 1053, 1079, 1105, 1131,
+               1157, 1183]
+  nick_seam_clearance: 12          # 13/13 居中（距离 >12 nt）
+  topology: circular
+  boundary_count: 2
+  five_prime_phosphate: "no"
+  intended_ligation: false
+
+analysis:
+  tm: true
+  na_mM: 50.0
+  mg_mM: 0.0
+  dnac_nM: 250.0
+  temperature_c: 37.0
+
+output:
+  outdir: ../outputs/design_26nt

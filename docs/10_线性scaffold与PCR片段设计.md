@@ -83,3 +83,16 @@ ARS1 序列来自 SGD/OriDB（ARS416，Chr4:462430–462700，270 bp，含 11 bp
 
 全套 **224 个测试**；本机除 4 个既有的环境相关用例（SnapGene/Biopython 后端、Windows 子进程编码）外通过。`python main.py --config config/design_config.demo.yaml` →
 设计 OK、验证 PASS、23 条片段（跨界 2 条）、46 条 staple。
+
+## 八、两个版本：52 nt 与 26 nt
+
+两个版本的 staple 完全相同（46 条、39 nt），只有 target 切点不同；所有切点都在 `13 mod 26`，每个 nick 都居中（13/13）。
+
+| 版本 | 配置 | 输出目录 | target oligos | 长度 | nicks | 下单表 |
+|---|---|---|---|---|---|---|
+| 52 nt | `config/design_config.52nt.yaml` | `outputs/design_52nt/` | 23 | 22×52 + 56 | 23 | `outputs/order_52nt.csv` |
+| 26 nt | `config/design_config.26nt.yaml` | `outputs/design_26nt/` | 46 | 45×26 + 30 | 46 | `outputs/order_26nt.csv` |
+
+- 两个版本都通过 `check_design` 与独立验证（PASS）；
+- `order_*.csv` 包含 target fragments + staples，`sequence` 列按 5′→3′ 直接下单；
+- 26 nt 版本片段更短、合成保真度更高，但 nicks 和片段数约翻倍；52 nt 版本每条常规片段有 1 条完整 26 nt arm + 2 个 13 nt 半臂，冗余更好。

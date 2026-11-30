@@ -1,0 +1,44 @@
+# ============================================================================
+# 52 nt 版本：23 条 target fragments（22×52 + 1×56），46 条 staples。
+#   python main.py --config config/design_config.52nt.yaml
+#
+# 切点全部在 13 mod 26：每个 nick 落在 26 nt target arm 的正中间（13/13）。
+# J1=598 在 T12(585-637) 内；J2=0 在 T23(1157-1213) 内。
+# ============================================================================
+schema: scaffold_staple_design/design_config/v1
+
+scaffold:
+  file: data/scaffold.fasta        # 660 nt 线性单链（实验室提供，5'→3'）
+  strand: "+"
+  region: "whole"
+  topology: linear
+
+staple:
+  scaffold_binding_length: 13
+  target_binding_length: 26
+  total_length: 39
+  group_pattern: "AB"
+  domain_order: "5p_target_26"
+  covered_start: 0
+
+target:
+  source: data/target.fasta        # minimalplasmid 1200 nt 正链
+  groups: [A, B]
+  group_boundaries: [598]          # A=[0,598)、B=[598,1200)
+  oligo_cuts: [13, 65, 117, 169, 221, 273, 325, 377, 429, 481, 533, 585,
+               637, 689, 741, 793, 845, 897, 949, 1001, 1053, 1105, 1157]
+  nick_seam_clearance: 12          # 13/13 居中（距离 >12 nt）
+  topology: circular
+  boundary_count: 2
+  five_prime_phosphate: "no"
+  intended_ligation: false
+
+analysis:
+  tm: true
+  na_mM: 50.0
+  mg_mM: 0.0
+  dnac_nM: 250.0
+  temperature_c: 37.0
+
+output:
+  outdir: ../outputs/design_52nt

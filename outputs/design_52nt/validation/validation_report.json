@@ -1,0 +1,117 @@
+{
+  "schema": "scaffold_staple_design/validation_report/v1",
+  "status": "PASS",
+  "validated_directory": "D:\\THU\\大四上\\核酸纳米材料\\小课题\\outputs\\design_52nt",
+  "input_files": {
+    "target": "aee2f2340b3850b63d26d569605be465af6e884936c1252797a74ff32a50cdd4",
+    "scaffold": "841fc0b3a23806cfe5eed2215aec6172cc958e46bc3c00a67b7ee00666749dde",
+    "oligos": "27330af719181a004f978bbc2ca843f36b8b211204765b7f0fdaa54984670815",
+    "staples": "7425de76004926e1d61f93845708311e2bb39676c5be5221b6be9afeec5181af",
+    "nicks": "692e4254456fdeeecceaeadc589424dde3c0be43a4673cf8864a1a2d8f970fed"
+  },
+  "topology": "circular",
+  "counts": {
+    "oligos": 23,
+    "boundary_oligos": 2,
+    "staples": 46,
+    "nicks": 23,
+    "issues": {
+      "error": 0,
+      "warning": 0,
+      "info": 0
+    }
+  },
+  "coverage": {
+    "target_length": 1200,
+    "covered_bases": 1200,
+    "uncovered_bases": 0,
+    "overlapping_bases": 0,
+    "coverage_fraction": 1.0,
+    "topology": "circular"
+  },
+  "checks": [
+    {
+      "name": "sequence_basics",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "target_coverage",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "group_order",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "boundary_spanning",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "staple_length",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "scaffold_mapping",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "target_binding",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "nicks",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "name": "nick_seam_clearance",
+      "status": "pass",
+      "issues": 0
+    }
+  ],
+  "issues": [],
+  "thermo": {
+    "idt_oligoanalyzer": {
+      "status": "not_run",
+      "input_file": "idt_oligoanalyzer_input.csv",
+      "what_it_would_check": [
+        "GC content",
+        "Tm",
+        "hairpin",
+        "self-dimer",
+        "hetero-dimer"
+      ],
+      "how_to_run": [
+        "打开 IDT OligoAnalyzer (https://www.idtdna.com/calc/analyzer)",
+        "批量模式粘贴 idt_oligoanalyzer_input.csv 的 sequence 列（或逐条粘贴）",
+        "参数：Oligo conc 0.25 µM，Na+ 50 mM，Mg++ 0 mM（与本项目配置一致）",
+        "导出 Analyze 结果，按 oligo_id 回填到本报告"
+      ],
+      "caveat": "这些工具只算二级结构与杂交倾向，不能验证连接化学，也不能预测支架组装效率"
+    },
+    "nupack": {
+      "status": "not_run",
+      "input_file": "nupack_strands.txt",
+      "what_it_would_check": [
+        "多链竞争性杂交",
+        "替代配对",
+        "复合物平衡浓度"
+      ],
+      "how_to_run": [
+        "nupack 需单独安装（pip install nupack 或官网学术版）",
+        "把 nupack_strands.txt 作为链列表，跑 complexes / mfe",
+        "建议只用同一组的 staple + 目标片段做小体系，全体系规模太大"
+      ],
+      "caveat": "NUPACK 不模拟 DNA 连接酶，也不模拟 scaffold 的拓扑约束"
+    },
+    "not_claimed": "本模块没有运行上述任一工具，报告里没有它们的结果"
+  },
+  "independence": "本模块只读 target.fasta / scaffold_working.fasta / 三张 CSV / design_report.json，不 import 生成器的内部对象"
+}

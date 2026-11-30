@@ -1,0 +1,80 @@
+schema: scaffold_staple_design/design_config/v1
+scaffold:
+  file: data/scaffold.fasta
+  strand: +
+  region: whole
+  topology: linear
+staple:
+  scaffold_binding_length: 13
+  target_binding_length: 26
+  total_length: 39
+  group_pattern: AB
+  domain_order: 5p_target_26
+  covered_start: 0
+target:
+  source: data/target.fasta
+  groups:
+  - A
+  - B
+  group_boundaries:
+  - 598
+  oligo_cuts:
+  - 13
+  - 39
+  - 65
+  - 91
+  - 117
+  - 143
+  - 169
+  - 195
+  - 221
+  - 247
+  - 273
+  - 299
+  - 325
+  - 351
+  - 377
+  - 403
+  - 429
+  - 455
+  - 481
+  - 507
+  - 533
+  - 559
+  - 585
+  - 611
+  - 637
+  - 663
+  - 689
+  - 715
+  - 741
+  - 767
+  - 793
+  - 819
+  - 845
+  - 871
+  - 897
+  - 923
+  - 949
+  - 975
+  - 1001
+  - 1027
+  - 1053
+  - 1079
+  - 1105
+  - 1131
+  - 1157
+  - 1183
+  topology: circular
+  boundary_count: 2
+  five_prime_phosphate: 'no'
+  intended_ligation: false
+  nick_seam_clearance: 12
+analysis:
+  tm: true
+  na_mM: 50.0
+  mg_mM: 0.0
+  dnac_nM: 250.0
+  temperature_c: 37.0
+output:
+  outdir: ../outputs/design_26nt
